@@ -1,25 +1,36 @@
+// Select form and table body
 const form = document.getElementById("studentForm");
 const tableBody = document.getElementById("studentTable");
 
+// Select input fields
+const nameInput = document.getElementById("name");
+const studentIdInput = document.getElementById("studentId");
+const emailInput = document.getElementById("email");
+const contactInput = document.getElementById("contact");
+
+// Load data from localStorage
 let students = JSON.parse(localStorage.getItem("students")) || [];
 let editIndex = null;
 
 /* Render Students */
 function renderTable() {
   tableBody.innerHTML = "";
+
   students.forEach((student, index) => {
-    tableBody.innerHTML += `
-      <tr>
-        <td>${student.name}</td>
-        <td>${student.id}</td>
-        <td>${student.email}</td>
-        <td>${student.contact}</td>
-        <td>
-          <button onclick="editStudent(${index})">Edit</button>
-          <button onclick="deleteStudent(${index})">Delete</button>
-        </td>
-      </tr>
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>${student.name}</td>
+      <td>${student.id}</td>
+      <td>${student.email}</td>
+      <td>${student.contact}</td>
+      <td>
+        <button onclick="editStudent(${index})">Edit</button>
+        <button onclick="deleteStudent(${index})">Delete</button>
+      </td>
     `;
+
+    tableBody.appendChild(row);
   });
 }
 
@@ -37,10 +48,10 @@ function isValid(name, id, email, contact) {
 form.addEventListener("submit", function (e) {
   e.preventDefault();
 
-  const name = name.value.trim();
-  const id = studentId.value.trim();
-  const email = email.value.trim();
-  const contact = contact.value.trim();
+  const name = nameInput.value.trim();
+  const id = studentIdInput.value.trim();
+  const email = emailInput.value.trim();
+  const contact = contactInput.value.trim();
 
   if (!isValid(name, id, email, contact)) {
     alert("Invalid input fields!");
@@ -61,21 +72,24 @@ form.addEventListener("submit", function (e) {
   renderTable();
 });
 
-/* Edit */
+/* Edit Student */
 function editStudent(index) {
-  const s = students[index];
-  name.value = s.name;
-  studentId.value = s.id;
-  email.value = s.email;
-  contact.value = s.contact;
+  const student = students[index];
+
+  nameInput.value = student.name;
+  studentIdInput.value = student.id;
+  emailInput.value = student.email;
+  contactInput.value = student.contact;
+
   editIndex = index;
 }
 
-/* Delete */
+/* Delete Student */
 function deleteStudent(index) {
   students.splice(index, 1);
   localStorage.setItem("students", JSON.stringify(students));
   renderTable();
 }
 
+// Initial render
 renderTable();
